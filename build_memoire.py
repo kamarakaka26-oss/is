@@ -558,8 +558,24 @@ def build_toc():
         ("     4.2  Industrie aeronautique", "41", False),
         ("     4.3  Industrie automobile", "44", False),
         ("     4.4  BTP et genie civil", "47", False),
-        ("Conclusion generale", "50", True),
-        ("References bibliographiques", "51", True),
+        ("Chapitre 5  -  Les endommagements et les limites des composites", "53", True),
+        ("     5.1  Mecanismes d'endommagement microscopiques", "54", False),
+        ("     5.2  Endommagement par fatigue", "57", False),
+        ("     5.3  Endommagement par impact", "58", False),
+        ("     5.4  Vieillissement environnemental", "60", False),
+        ("     5.5  Methodes de controle non destructif (CND)", "62", False),
+        ("     5.6  Limites des materiaux composites", "64", False),
+        ("Chapitre 6  -  Domaines d'utilisation des composites dans l'industrie", "66", True),
+        ("     6.1  Energies renouvelables", "67", False),
+        ("     6.2  Industrie spatiale", "70", False),
+        ("     6.3  Transport ferroviaire", "71", False),
+        ("     6.4  Medical et biomedical", "72", False),
+        ("     6.5  Sport et loisirs", "73", False),
+        ("     6.6  Defense et securite", "74", False),
+        ("     6.7  Electronique et boitiers industriels", "76", False),
+        ("     6.8  Synthese et perspectives", "77", False),
+        ("Conclusion generale", "79", True),
+        ("References bibliographiques", "80", True),
     ]
     for title, page, is_main in toc_items:
         out.append(paragraph(
@@ -638,6 +654,22 @@ FIGURES = [
     ("Fig. IV-07", "Fibre de verre - mastic et reparations carrosserie", "48"),
     ("Fig. IV-08", "Matieres plastiques en securite passive automobile", "49"),
     ("Fig. IV-09", "Composites fibres dans les structures en beton", "50"),
+    ("Fig. V-01", "Modes d'endommagement microscopiques d'un composite", "54"),
+    ("Fig. V-02", "Delaminage entre plis dans un stratifie", "55"),
+    ("Fig. V-03", "Courbes de fatigue S-N : composite vs metaux", "57"),
+    ("Fig. V-04", "Cartographie d'un dommage par impact (BVID)", "59"),
+    ("Fig. V-05", "Cinetique de prise d'eau d'un stratifie", "60"),
+    ("Fig. V-06", "Cartographie thermographique d'un defaut interne", "62"),
+    ("Fig. V-07", "Synthese des methodes de CND pour composites", "63"),
+    ("Fig. V-08", "Bilan synthetique : avantages vs limites", "65"),
+    ("Fig. VI-01", "Structure d'une pale d'eolienne", "67"),
+    ("Fig. VI-02", "Reservoir d'hydrogene type IV", "68"),
+    ("Fig. VI-03", "Elements composites d'un satellite", "70"),
+    ("Fig. VI-04", "Face avant de TGV en composite", "71"),
+    ("Fig. VI-05", "Prothese carbone et plaque osseuse PEEK", "72"),
+    ("Fig. VI-06", "Equipements sportifs en composites carbone", "73"),
+    ("Fig. VI-07", "Casque et gilet pare-balles composites", "75"),
+    ("Fig. VI-08", "Boitier composite et substrat FR-4", "76"),
 ]
 
 
@@ -742,6 +774,46 @@ def fig(doc, filename, ref_caption, max_w_in=5.8):
         # Skip silently if file doesn't exist (shouldn't happen)
         return
     doc.add_image(path, max_width_in=max_w_in, alignment="center")
+    doc.add(figure_caption(ref_caption))
+
+
+def image_placeholder(label, width=8500, height=2800):
+    """Visible bordered placeholder showing 'INSERER IMAGE ICI' for chapters
+    where the user will manually insert their own photos."""
+    return table(
+        [table_row([cell(
+            [
+                paragraph(
+                    run("[ INSERER IMAGE ICI ]", font="Arial", size=24,
+                        bold=True, color="AAAAAA"),
+                    alignment="center",
+                    spacing_before=200, spacing_after=120,
+                ),
+                paragraph(
+                    run(label, font="Arial", size=20, italic=True,
+                        color=LGRAY),
+                    alignment="center",
+                    spacing_before=0, spacing_after=200,
+                ),
+            ],
+            width=width,
+            shading="EEF5FC",
+            borders={
+                "top": {"color": "AACCEE", "sz": 8},
+                "bottom": {"color": "AACCEE", "sz": 8},
+                "left": {"color": "AACCEE", "sz": 8},
+                "right": {"color": "AACCEE", "sz": 8},
+            },
+            margins={"top": 200, "bottom": 200, "left": 200, "right": 200},
+            valign="center",
+        )])],
+        widths=[width],
+    )
+
+
+def fig_placeholder(doc, label, ref_caption):
+    """Add a visible image placeholder + caption (for unphotographed figures)."""
+    doc.add(image_placeholder(label))
     doc.add(figure_caption(ref_caption))
 
 
@@ -1615,6 +1687,641 @@ def build_chap4(doc):
     doc.add(page_break())
 
 
+# ─── CHAPITRE 5 ──────────────────────────────────────────────────────────────
+
+
+def build_chap5(doc):
+    out = []
+    out.extend(chapter_title_pages(
+        "5", "Les Endommagements et les Limites des Composites",
+        "Mecanismes - Detection - Maitrise"
+    ))
+    out.append(heading1(
+        "5. LES ENDOMMAGEMENTS ET LES LIMITES DES COMPOSITES"))
+    out.append(body(
+        "Malgre leurs performances exceptionnelles, les materiaux "
+        "composites presentent une physique de l'endommagement complexe "
+        "et fondamentalement differente de celle des materiaux "
+        "metalliques. La ou un metal se deforme plastiquement avant de "
+        "rompre, un composite accumule un ensemble de micro-endommagements "
+        "qui interagissent et peuvent rester invisibles a l'oeil nu "
+        "jusqu'a la rupture catastrophique. Comprendre ces mecanismes est "
+        "indispensable pour concevoir des structures sures et durables."))
+    out.append(spacer(1))
+    out.append(info_box(
+        "L'endommagement d'un composite est multi-echelle : il commence "
+        "a l'echelle microscopique (fissures matricielles, decohesions) "
+        "et progresse jusqu'a l'echelle structurelle (delaminages, "
+        "ruptures de fibres). Un composite peut perdre jusqu'a 50 % de "
+        "sa raideur sans presenter de fissure visible en surface."))
+    out.append(spacer(1))
+
+    out.append(heading2("5.1  Mecanismes d'Endommagement Microscopiques"))
+    out.append(body(
+        "A l'echelle de la microstructure, on distingue quatre modes "
+        "principaux d'endommagement, qui se manifestent generalement de "
+        "maniere sequentielle et interactive."))
+    out.append(spacer(1))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-01 - Les quatre modes d'endommagement microscopiques d'un composite",
+        "Fig. V-01 - Modes d'endommagement : (a) fissuration matricielle, "
+        "(b) decohesion fibre-matrice, (c) rupture de fibres, (d) delaminage")
+
+    out = []
+    out.append(heading3("5.1.1  Fissuration de la Matrice"))
+    out.append(body(
+        "Premier mode d'endommagement a apparaitre, la fissuration "
+        "matricielle (matrix cracking) resulte des contraintes "
+        "transversales qui s'exercent dans les plis desorientes par "
+        "rapport a la sollicitation principale. Ces fissures, "
+        "perpendiculaires aux fibres, se developpent dans des plis a 90 "
+        "degres des que la deformation atteint typiquement 0,4 % a 0,6 % "
+        "pour un epoxyde. Bien que peu critiques pour la rigidite "
+        "globale, elles constituent les sites privilegies d'amorcage des "
+        "autres modes d'endommagement."))
+
+    out.append(heading3("5.1.2  Decohesion Fibre-Matrice"))
+    out.append(body(
+        "La decohesion fibre-matrice (debonding) se produit lorsque "
+        "l'interface entre la fibre et la resine cede sous l'effet du "
+        "cisaillement. La qualite de cette interface - qui depend du "
+        "traitement d'ensimage de la fibre et de l'adherence chimique "
+        "avec la resine - est determinante pour les performances en "
+        "cisaillement et en compression du composite."))
+
+    out.append(heading3("5.1.3  Rupture des Fibres"))
+    out.append(body(
+        "La rupture des fibres (fiber breakage) intervient lorsque la "
+        "contrainte locale dans une fibre depasse sa resistance. Ce mode "
+        "est generalement le plus tardif et le plus critique : il signe "
+        "la perte de la fonction principale du composite. Les fibres se "
+        "rompent rarement de maniere simultanee - leur statistique de "
+        "rupture suit generalement une loi de Weibull, traduisant la "
+        "dispersion intrinseque des defauts."))
+
+    out.append(heading3("5.1.4  Delaminage"))
+    out.append(body(
+        "Le delaminage (delamination) est la separation entre deux plis "
+        "adjacents. Il s'amorce typiquement aux bords libres, ou des "
+        "contraintes interlaminaires (sigma_z, tau_xz, tau_yz) prennent "
+        "des valeurs critiques. Le delaminage est particulierement "
+        "redoute en aeronautique car il peut se propager rapidement sous "
+        "chargement de fatigue ou de compression, conduisant a la ruine "
+        "de la structure par flambement local."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-02 - Delaminage entre plis dans un stratifie - observation microscopique",
+        "Fig. V-02 - Delaminage entre plis dans un stratifie observe par "
+        "microscopie en coupe")
+
+    out = []
+    out.append(heading2("5.2  Endommagement par Fatigue"))
+    out.append(body(
+        "Sous chargement cyclique, les composites presentent un "
+        "comportement en fatigue tres different de celui des metaux. La "
+        "courbe de Wohler (S-N) d'un composite carbone-epoxy est "
+        "generalement plus plate que celle d'un alliage d'aluminium : "
+        "pour 10^6 cycles, un composite peut conserver jusqu'a 70 a 80 % "
+        "de sa resistance statique, contre 40 a 50 % pour l'aluminium. "
+        "Cette tenue exceptionnelle en fatigue est l'une des raisons "
+        "majeures du choix des composites en aeronautique."))
+    out.append(spacer(1))
+    out.append(body("Cependant, l'evolution de l'endommagement en "
+                    "fatigue reste complexe : on observe typiquement "
+                    "trois phases :"))
+    out.append(numbered(
+        "Phase initiale (0-10 % de la duree de vie) : developpement "
+        "rapide de fissures matricielles et de decohesions, perte de "
+        "raideur de l'ordre de 5-10 %."))
+    out.append(numbered(
+        "Phase stationnaire (10-90 % de la duree de vie) : croissance "
+        "lente et progressive du dommage, raideur quasi-stable."))
+    out.append(numbered(
+        "Phase finale (>90 %) : acceleration brutale de l'endommagement "
+        "par accumulation de ruptures de fibres et propagation de "
+        "delaminages, conduisant a la ruine."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-03 - Courbes de fatigue S-N : composite carbone vs alliages metalliques",
+        "Fig. V-03 - Comparaison des courbes de fatigue S-N : composite "
+        "carbone-epoxyde vs alliages d'aluminium et acier")
+
+    out = []
+    out.append(heading2("5.3  Endommagement par Impact"))
+    out.append(body(
+        "L'impact constitue l'une des sollicitations les plus critiques "
+        "pour un composite stratifie. Contrairement aux metaux qui "
+        "absorbent l'energie par deformation plastique localisee, les "
+        "composites dissipent l'energie d'impact par creation de "
+        "dommages internes etendus, souvent invisibles depuis la "
+        "surface."))
+    out.append(spacer(1))
+    out.append(body("On distingue trois regimes d'impact selon "
+                    "l'energie incidente :"))
+    out.append(bullet(
+        "BVID (Barely Visible Impact Damage) : dommage a peine visible, "
+        "energie typiquement < 35 J. La surface ne presente qu'une "
+        "indentation millimetrique, mais l'interieur peut contenir des "
+        "delaminages s'etendant sur plusieurs centimetres."))
+    out.append(bullet(
+        "VID (Visible Impact Damage) : dommage visible, energie 35 a "
+        "100 J. Une fissure ou enfoncement est observable sur la peau "
+        "impactee, et le dommage interne est etendu."))
+    out.append(bullet(
+        "Perforation : energie > 100 J typiquement. Trou traversant "
+        "avec dommage peripherique etendu."))
+    out.append(spacer(1))
+    out.append(body(
+        "Les BVID representent un enjeu majeur de securite : ils "
+        "peuvent considerablement reduire la resistance residuelle "
+        "(jusqu'a 50 % en compression) tout en restant indetectables "
+        "par inspection visuelle de routine. C'est pourquoi les "
+        "structures aeronautiques composites sont dimensionnees avec "
+        "des facteurs de securite prenant en compte la presence "
+        "possible d'un BVID."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-04 - Cartographie d'un dommage par impact : BVID en surface vs etendue interne",
+        "Fig. V-04 - Dommage par impact basse vitesse : surface impactee "
+        "(indentation faible) et etendue interne du delaminage")
+
+    out = []
+    out.append(heading2("5.4  Vieillissement Environnemental"))
+    out.append(body(
+        "Les performances des composites evoluent au cours du temps "
+        "sous l'effet des sollicitations environnementales. Les "
+        "principaux facteurs de vieillissement sont l'humidite, la "
+        "temperature, le rayonnement UV, les agents chimiques et les "
+        "chocs thermiques."))
+
+    out.append(heading3("5.4.1  Effets de l'Humidite"))
+    out.append(body(
+        "L'absorption d'eau dans une matrice epoxyde peut atteindre 1 a "
+        "4 % en masse a saturation. Cette humidification provoque "
+        "plusieurs phenomenes : plastification de la matrice (chute de "
+        "Tg de 10 a 30 C), gonflement (avec contraintes internes), "
+        "hydrolyse partielle des liaisons chimiques, et fragilisation "
+        "de l'interface fibre-matrice. Le module de cisaillement "
+        "transverse peut chuter de 30 a 50 % en condition saturee."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-05 - Cinetique de prise d'eau d'un stratifie carbone-epoxyde",
+        "Fig. V-05 - Courbe d'absorption d'eau (loi de Fick) pour un "
+        "stratifie carbone-epoxyde immerge")
+
+    out = []
+    out.append(heading3("5.4.2  Effets Thermiques"))
+    out.append(body(
+        "Les cycles thermiques generent des contraintes internes du "
+        "fait des coefficients de dilatation tres differents entre "
+        "fibres (proches de zero pour le carbone) et matrice "
+        "(50-80 x 10^-6 /C). Ces contraintes peuvent amorcer des "
+        "microfissures matricielles, particulierement dans les "
+        "structures soumises a de forts gradients thermiques (rentree "
+        "atmospherique, fuselage avion, structures spatiales)."))
+
+    out.append(heading3("5.4.3  Effets du Rayonnement UV"))
+    out.append(body(
+        "Le rayonnement ultraviolet provoque la photodegradation des "
+        "polymeres en surface, se traduisant par un jaunissement, une "
+        "perte de brillance et une fragilisation superficielle. Pour "
+        "les pieces exposees (coques de bateau, eoliennes, structures "
+        "exterieures), des couches de protection (gel-coat, peintures "
+        "UV) sont systematiquement appliquees."))
+
+    out.append(heading2("5.5  Methodes de Controle Non Destructif (CND)"))
+    out.append(body(
+        "La detection des endommagements internes est indispensable "
+        "tout au long du cycle de vie d'une piece composite. Plusieurs "
+        "techniques de controle non destructif (CND) sont mises en "
+        "oeuvre, chacune adaptee a un type de defaut particulier :"))
+    out.append(spacer(1))
+    out.append(bullet(
+        "Ultrasons (US) : la technique la plus utilisee. Detecte "
+        "delaminages, porosites, inclusions et defauts d'impregnation. "
+        "Resolution typique 0,5 mm. Methodes A-scan, B-scan, C-scan."))
+    out.append(bullet(
+        "Radiographie X : detecte les defauts denses (corps etrangers, "
+        "ruptures de fibres) mais peu sensible aux delaminages."))
+    out.append(bullet(
+        "Thermographie infrarouge : excitation thermique pulsee "
+        "permettant de detecter les defauts proches de la surface par "
+        "leur signature thermique."))
+    out.append(bullet(
+        "Emission acoustique : ecoute des micro-ruptures pendant un "
+        "essai mecanique, utile pour le suivi de structures en service."))
+    out.append(bullet(
+        "Shearographie : interferometrie laser detectant les variations "
+        "de deformation autour des defauts sous chargement."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-06 - Cartographie d'un defaut interne par thermographie infrarouge",
+        "Fig. V-06 - Cartographie thermographique d'un defaut interne dans un panneau composite")
+    fig_placeholder(doc,
+        "Fig. V-07 - Synthese des principales methodes de CND pour composites",
+        "Fig. V-07 - Comparatif des methodes de CND : domaines d'application et types de defauts detectes")
+
+    out = []
+    out.append(heading2("5.6  Limites des Materiaux Composites"))
+    out.append(body(
+        "Au-dela des problematiques d'endommagement, les composites "
+        "presentent un certain nombre de limitations intrinseques qu'il "
+        "convient de connaitre pour faire un choix materiau pertinent."))
+    out.append(spacer(1))
+    out.append(body_bold(
+        "Cout eleve : ",
+        "le prix au kilogramme d'un composite carbone-epoxy peut etre "
+        "10 a 50 fois superieur a celui d'un acier de construction. Ce "
+        "surcout n'est justifie que lorsque le gain de masse apporte "
+        "une valeur fonctionnelle elevee (carburant economise en "
+        "aeronautique, autonomie en automobile electrique)."))
+    out.append(body_bold(
+        "Anisotropie : ",
+        "les proprietes d'un composite varient fortement selon la "
+        "direction. Un calcul mecanique exhaustif est necessaire pour "
+        "chaque direction de sollicitation, alors qu'un metal isotrope "
+        "se caracterise par un seul module de Young."))
+    out.append(body_bold(
+        "Difficulte de reparation : ",
+        "contrairement aux metaux qui peuvent etre soudes ou rivetes, "
+        "la reparation d'un composite necessite des operations "
+        "delicates de stratification additionnelle (patch repair, scarf "
+        "repair) avec procedures qualifiees."))
+    out.append(body_bold(
+        "Recyclage limite : ",
+        "les composites thermodurcissables ne peuvent pas etre refondus. "
+        "Les techniques actuelles (broyage et reutilisation comme "
+        "charge, pyrolyse, solvolyse) ne recuperent qu'une fraction de "
+        "la valeur initiale du materiau."))
+    out.append(body_bold(
+        "Sensibilite environnementale : ",
+        "vieillissement humide, UV, temperature cyclique necessitent "
+        "des protections et des surdimensionnements."))
+    out.append(body_bold(
+        "Inspection complexe : ",
+        "le controle des structures composites en service exige des "
+        "techniques CND avancees et couteuses, avec un nombre de "
+        "defauts a surveiller plus grand que pour un metal."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. V-08 - Synthese des avantages et limites des composites",
+        "Fig. V-08 - Bilan synthetique : atouts vs limites des materiaux composites")
+
+    doc.add(page_break())
+
+
+# ─── CHAPITRE 6 ──────────────────────────────────────────────────────────────
+
+
+def build_chap6(doc):
+    out = []
+    out.extend(chapter_title_pages(
+        "6", "Domaines d'Utilisation des Composites dans l'Industrie",
+        "Energie - Spatial - Medical - Sport - Defense"
+    ))
+    out.append(heading1(
+        "6. DOMAINES D'UTILISATION DES COMPOSITES DANS L'INDUSTRIE"))
+    out.append(body(
+        "Au-dela des secteurs traditionnels du nautisme, de "
+        "l'aeronautique, de l'automobile et du genie civil detailles au "
+        "chapitre 4, les materiaux composites se sont massivement "
+        "deployes dans une multitude de domaines specialises. Leur "
+        "capacite a associer legerete, resistance et fonctions avancees "
+        "(transparence aux ondes, bio-compatibilite, isolation, etc.) "
+        "en a fait des materiaux de reference pour repondre aux defis "
+        "technologiques les plus pointus du XXIe siecle."))
+    out.append(spacer(1))
+    out.append(info_box(
+        "Selon l'etude de marche JEC Composites 2023, le marche mondial "
+        "des composites represente plus de 100 milliards de dollars, "
+        "avec un taux de croissance annuel de 6 a 8 % attendu jusqu'en "
+        "2030. Les domaines de croissance les plus dynamiques sont "
+        "l'eolien, l'hydrogene, l'aerospatial et le medical."))
+    out.append(spacer(1))
+
+    out.append(heading2("6.1  Energies Renouvelables"))
+    out.append(body(
+        "Le secteur des energies renouvelables est devenu le premier "
+        "consommateur mondial de fibres de verre et l'un des plus "
+        "importants pour les fibres de carbone. Les composites y "
+        "repondent a des exigences de legerete, de durabilite "
+        "environnementale (>20 ans en service), et de fabrication de "
+        "pieces de tres grande dimension."))
+
+    out.append(heading3("6.1.1  Energie Eolienne"))
+    out.append(body(
+        "Les pales d'eoliennes sont l'application phare des composites "
+        "en energie. Une pale moderne mesure 60 a 110 metres de long et "
+        "pese 15 a 35 tonnes. Sa structure est typiquement constituee "
+        "de stratifies verre-epoxyde ou verre-polyester pour les zones "
+        "courantes, et de carbone-epoxyde dans les longerons (spar "
+        "caps) supportant les efforts de flexion. Le procede d'infusion "
+        "sous vide (VARTM) permet la fabrication monobloc de pieces "
+        "aussi imposantes."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-01 - Structure d'une pale d'eolienne moderne en composites",
+        "Fig. VI-01 - Pale d'eolienne 80 m : longerons carbone, peau "
+        "verre-epoxyde, mousse PVC en ame")
+
+    out = []
+    out.append(heading3("6.1.2  Energie Solaire et Photovoltaique"))
+    out.append(body(
+        "Les composites trouvent des applications dans les structures "
+        "de support des panneaux photovoltaiques (cadres legers et "
+        "resistants a la corrosion), dans les trackers solaires "
+        "(structures mobiles legeres suivant la course du soleil), et "
+        "dans les centrales solaires a concentration (miroirs "
+        "paraboliques composites). Leur interet est double : reduire "
+        "la masse a supporter par les fondations et garantir une duree "
+        "de vie de 25-30 ans en environnement exterieur."))
+
+    out.append(heading3("6.1.3  Hydrogene et Stockage Energetique"))
+    out.append(body(
+        "Les reservoirs d'hydrogene sous haute pression (350 a 700 "
+        "bars) destines aux vehicules a pile a combustible sont "
+        "obligatoirement realises en composites bobines. On distingue "
+        "quatre types :"))
+    out.append(bullet("Type I : acier integral (lourd, peu adapte a "
+                       "la mobilite)."))
+    out.append(bullet("Type II : liner metallique avec frettage "
+                       "composite equatorial."))
+    out.append(bullet("Type III : liner metallique avec composite "
+                       "integral (carbone)."))
+    out.append(bullet(
+        "Type IV : liner polymere avec coque composite carbone - le "
+        "plus performant, utilise sur les voitures a hydrogene (Toyota "
+        "Mirai, Hyundai Nexo)."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-02 - Reservoir d'hydrogene type IV : liner polymere + bobinage carbone",
+        "Fig. VI-02 - Architecture d'un reservoir d'hydrogene type IV a "
+        "enroulement filamentaire carbone")
+
+    out = []
+    out.append(heading2("6.2  Industrie Spatiale"))
+    out.append(body(
+        "Le spatial constitue le secteur le plus exigeant en termes de "
+        "rapport rigidite/masse. Chaque kilogramme place en orbite "
+        "coutant entre 10 000 et 100 000 dollars selon le lanceur, "
+        "l'allegement des structures est un imperatif economique "
+        "majeur. Les composites carbone-epoxyde et carbone-cyanate "
+        "ester representent typiquement 60 a 80 % de la masse "
+        "structurale des satellites modernes."))
+    out.append(spacer(1))
+    out.append(body("Applications principales :"))
+    out.append(bullet("Coiffes et inter-etages de lanceurs (Ariane 6, "
+                       "Falcon 9, Vega-C)."))
+    out.append(bullet("Tubes et plateformes de satellites en sandwich "
+                       "carbone / nid d'abeille aluminium."))
+    out.append(bullet("Reflecteurs d'antennes spatiales en stratifie "
+                       "carbone tres haut module."))
+    out.append(bullet("Panneaux solaires deployables, mats, bras "
+                       "articules."))
+    out.append(bullet("Tuyeres et corps de moteurs-fusees (composites "
+                       "C/C, C/SiC)."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-03 - Structure d'un satellite : elements en composites carbone",
+        "Fig. VI-03 - Cartographie des elements composites dans un satellite "
+        "de telecommunication")
+
+    out = []
+    out.append(heading2("6.3  Transport Ferroviaire"))
+    out.append(body(
+        "Le ferroviaire moderne (TGV, Shinkansen, metros automatiques) "
+        "integre de plus en plus de composites pour repondre aux "
+        "objectifs de reduction de masse, d'amelioration de "
+        "l'aerodynamique et de l'esthetique. La face avant des trains "
+        "a grande vitesse est typiquement realisee en sandwich "
+        "verre-epoxyde / mousse, offrant a la fois resistance aux "
+        "chocs (oiseaux, projectiles), absorption d'energie et "
+        "possibilite de formes complexes."))
+    out.append(spacer(1))
+    out.append(body(
+        "Autres applications : carenages aerodynamiques, conduits "
+        "d'air, planchers interieurs alleges, sieges, bogies. Les "
+        "contraintes specifiques au ferroviaire incluent la resistance "
+        "au feu (norme EN 45545), la durabilite 30 ans, et les couts "
+        "de production en serie moderee (50 a 500 unites par modele)."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-04 - Face avant aerodynamique d'un TGV en composite",
+        "Fig. VI-04 - Nez de TGV en sandwich verre-epoxyde / mousse - "
+        "fabrication par infusion")
+
+    out = []
+    out.append(heading2("6.4  Medical et Biomedical"))
+    out.append(body(
+        "Les composites s'imposent progressivement dans le medical pour "
+        "leurs proprietes uniques : transparence aux rayons X, "
+        "bio-compatibilite, legerete pour les protheses portees au "
+        "quotidien, et possibilite d'imprimer des geometries "
+        "complexes."))
+    out.append(spacer(1))
+    out.append(body("Applications majeures :"))
+    out.append(bullet(
+        "Protheses de membres (jambes, bras) en carbone-epoxyde, "
+        "permettant un retour d'energie elastique appreciable pour les "
+        "amputes et sportifs paralympiques."))
+    out.append(bullet(
+        "Plaques et tables de radiographie radio-transparentes "
+        "(verre-epoxyde, fibres aramide)."))
+    out.append(bullet(
+        "Implants orthopediques et plaques de fixation osseuses en "
+        "composites carbone-PEEK, dont le module est proche de celui "
+        "de l'os cortical (~20 GPa), evitant le phenomene de stress "
+        "shielding."))
+    out.append(bullet("Fauteuils roulants, deambulateurs et ortheses "
+                       "legeres."))
+    out.append(bullet("Boitiers de defibrillateurs externes, tables "
+                       "d'operation, supports radiologiques."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-05 - Prothese de course en fibre de carbone et plaque osseuse en PEEK-carbone",
+        "Fig. VI-05 - Applications biomedicales : prothese de course "
+        "carbone et plaque de fixation osseuse PEEK-carbone")
+
+    out = []
+    out.append(heading2("6.5  Sport et Loisirs"))
+    out.append(body(
+        "Le sport de haut niveau a ete l'un des moteurs historiques de "
+        "la diffusion des composites carbone vers le grand public. "
+        "Aujourd'hui, pratiquement tous les equipements sportifs de "
+        "performance contiennent des composites :"))
+    out.append(spacer(1))
+    out.append(bullet(
+        "Cadres de velos route, VTT, BMX en carbone monocoque (cadre "
+        "<800 g pour un velo route haut de gamme)."))
+    out.append(bullet(
+        "Raquettes de tennis, badminton et squash en composites "
+        "carbone-graphite."))
+    out.append(bullet(
+        "Cannes a peche, batons de ski, skis et snowboards (couches de "
+        "carbone et verre)."))
+    out.append(bullet("Arcs et fleches de tir a l'arc."))
+    out.append(bullet("Crosses de hockey, battes de baseball, casques."))
+    out.append(bullet("Voiles et mats de planche a voile, kitesurf."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-06 - Equipements sportifs en composites carbone",
+        "Fig. VI-06 - Selection d'equipements sportifs en composites "
+        "carbone : cadre de velo, raquette, ski")
+
+    out = []
+    out.append(heading2("6.6  Defense et Securite"))
+    out.append(body(
+        "Le secteur de la defense exploite les composites pour trois "
+        "fonctions complementaires : reduction de masse des vehicules, "
+        "protection balistique, et discretion electromagnetique "
+        "(furtivite)."))
+
+    out.append(heading3("6.6.1  Protection Balistique"))
+    out.append(body(
+        "Les blindages composites combinent typiquement plusieurs "
+        "couches : ceramique en face avant (carbure de bore B4C, "
+        "carbure de silicium SiC) pour fragmenter le projectile, et "
+        "stratifie aramide ou polyethylene ultra haute densite "
+        "(UHMWPE, type Dyneema) pour absorber l'energie residuelle. "
+        "Cette architecture multicouche offre une resistance "
+        "balistique equivalente a l'acier blinde pour 30 a 50 % de "
+        "masse en moins."))
+    out.append(spacer(1))
+    out.append(body(
+        "Applications : gilets pare-balles (niveaux NIJ I a IV), "
+        "casques militaires (PASGT, ACH), blindage de vehicules (VBL, "
+        "VBCI, MRAP), boucliers de protection."))
+
+    out.append(heading3("6.6.2  Furtivite Radar"))
+    out.append(body(
+        "Les composites carbone et certaines matrices specifiques "
+        "(resines absorbantes) permettent de reduire la signature "
+        "radar (RCS - Radar Cross Section) des avions et batiments "
+        "militaires. Les structures sandwiches multifrequences "
+        "combinent absorbants dielectriques et geometries "
+        "diffractantes."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-07 - Casque, gilet pare-balles et blindage composite",
+        "Fig. VI-07 - Equipements de protection balistique : casque ACH "
+        "et gilet aramide / UHMWPE")
+
+    out = []
+    out.append(heading2("6.7  Electronique et Boitiers Industriels"))
+    out.append(body(
+        "Les composites sont egalement presents dans l'industrie "
+        "electronique sous deux angles : comme materiaux structuraux "
+        "legers (boitiers d'equipements portables, antennes, drones) "
+        "et comme substrats specialises (circuits imprimes rigides "
+        "FR-4, substrats hyperfrequences)."))
+    out.append(spacer(1))
+    out.append(body(
+        "Le FR-4, qui constitue plus de 90 % des circuits imprimes "
+        "mondiaux, est un composite verre-epoxyde avec retardateur de "
+        "flamme. Son module eleve, sa stabilite dimensionnelle et son "
+        "faible cout en font le standard mondial. Pour les "
+        "applications hyperfrequences (5G, radar, communications "
+        "spatiales), des substrats specialises a matrice PTFE (Teflon) "
+        "ou cyanate ester sont utilises."))
+    doc.add(out)
+    fig_placeholder(doc,
+        "Fig. VI-08 - Boitier composite d'equipement electronique et circuit imprime FR-4",
+        "Fig. VI-08 - Application des composites en electronique : "
+        "boitier carbone et substrat FR-4 verre-epoxyde")
+
+    # Synthesis table
+    out = []
+    out.append(heading2("6.8  Synthese et Perspectives"))
+    out.append(body(
+        "Le tableau ci-dessous recapitule les principaux composites "
+        "utilises selon le secteur industriel, avec leurs criteres de "
+        "selection dominants :"))
+    out.append(spacer(1))
+    doc.add(out)
+    doc.add(build_synthesis_table())
+    doc.add(figure_caption(
+        "Tableau VI-01 - Synthese des composites dominants par secteur industriel"))
+    doc.add(spacer(1))
+    doc.add(body(
+        "Les tendances emergentes pour la decennie a venir incluent : "
+        "l'industrialisation des bio-composites (matrices et fibres "
+        "bio-sourcees), le developpement de procedes de recyclage "
+        "economiquement viables, l'integration de fonctions "
+        "intelligentes (capteurs integres, structures "
+        "auto-reparantes), et l'utilisation massive de la fabrication "
+        "additive composite (impression 3D continu fibre)."))
+
+    doc.add(page_break())
+
+
+def build_synthesis_table():
+    """Tableau VI-01: Synthese des composites par secteur."""
+    rows = []
+    # Header
+    headers = ["Secteur", "Composite dominant", "Critere principal"]
+    widths = [2500, 3000, 3526]
+    head_cells = []
+    for i, h in enumerate(headers):
+        head_cells.append(cell(
+            [paragraph(run(h, font="Arial", size=20, bold=True, color=WHITE),
+                       alignment="center")],
+            width=widths[i], shading=NAVY,
+            borders={"top": {"color": STEEL, "sz": 4},
+                     "left": {"color": STEEL, "sz": 4},
+                     "bottom": {"color": STEEL, "sz": 4},
+                     "right": {"color": STEEL, "sz": 4}},
+            margins={"top": 80, "bottom": 80, "left": 120, "right": 120},
+        ))
+    rows.append(table_row(head_cells))
+
+    data = [
+        ("Eolien", "Verre-epoxyde + carbone",
+         "Tres grandes dimensions, durabilite 20+ ans"),
+        ("Hydrogene", "Carbone-epoxyde bobine",
+         "Pression 700 bars, fatigue cyclique"),
+        ("Spatial", "Carbone-cyanate ester / C-C",
+         "Rigidite specifique max, stabilite thermique"),
+        ("Ferroviaire", "Verre-phenolique",
+         "Resistance au feu (EN 45545)"),
+        ("Medical", "Carbone-PEEK / aramide",
+         "Bio-compatibilite, radio-transparence"),
+        ("Sport", "Carbone HR/HM epoxyde",
+         "Legerete + retour d'energie"),
+        ("Defense", "Aramide + UHMWPE + ceramique",
+         "Protection balistique"),
+        ("Electronique", "Verre-epoxyde FR-4",
+         "Stabilite dimensionnelle, isolation"),
+    ]
+    for i, (sec, comp, crit) in enumerate(data):
+        bg = ACCENT if i % 2 == 0 else WHITE
+        c1 = cell([paragraph(run(sec, font="Arial", size=20, bold=True,
+                                 color=NAVY))],
+                  width=widths[0], shading=bg,
+                  borders={"top": {"color": STEEL, "sz": 4},
+                           "left": {"color": STEEL, "sz": 4},
+                           "bottom": {"color": STEEL, "sz": 4},
+                           "right": {"color": STEEL, "sz": 4}},
+                  margins={"top": 80, "bottom": 80, "left": 120, "right": 120})
+        c2 = cell([paragraph(run(comp, font="Arial", size=20, color=STEEL))],
+                  width=widths[1], shading=bg,
+                  borders={"top": {"color": STEEL, "sz": 4},
+                           "left": {"color": STEEL, "sz": 4},
+                           "bottom": {"color": STEEL, "sz": 4},
+                           "right": {"color": STEEL, "sz": 4}},
+                  margins={"top": 80, "bottom": 80, "left": 120, "right": 120})
+        c3 = cell([paragraph(run(crit, font="Arial", size=20, color=BLACK))],
+                  width=widths[2], shading=bg,
+                  borders={"top": {"color": STEEL, "sz": 4},
+                           "left": {"color": STEEL, "sz": 4},
+                           "bottom": {"color": STEEL, "sz": 4},
+                           "right": {"color": STEEL, "sz": 4}},
+                  margins={"top": 80, "bottom": 80, "left": 120, "right": 120})
+        rows.append(table_row([c1, c2, c3]))
+
+    return table(rows, widths=widths)
+
+
 # ─── CONCLUSION ──────────────────────────────────────────────────────────────
 
 
@@ -1803,6 +2510,12 @@ def main():
 
     print("  - Chapitre 4")
     build_chap4(doc)
+
+    print("  - Chapitre 5")
+    build_chap5(doc)
+
+    print("  - Chapitre 6")
+    build_chap6(doc)
 
     print("  - Conclusion")
     build_conclusion(doc)
